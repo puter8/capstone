@@ -317,6 +317,18 @@ capstone/
 
 자세한 키 발급/MCP 설정은 [`docs/shared/SETUP.md`](docs/shared/SETUP.md) 참고.
 
+### 0) Database (Supabase)
+
+`supabase/migrations/`의 SQL을 파일 이름(날짜) 순서대로 Supabase 프로젝트에 적용합니다.
+
+```bash
+# Supabase CLI 사용 시 (저장소 루트에서)
+supabase link --project-ref <프로젝트 ID>
+supabase db push
+```
+
+CLI 없이 하려면 Supabase 대시보드의 SQL Editor에서 같은 파일들을 이름 순서대로 실행하세요.
+
 ### 1) Frontend
 
 ```bash
@@ -357,6 +369,34 @@ python tests/test_matrix.py
 ```
 
 입력 문장별 5축 결과와 캐릭터 파라미터가 콘솔에 출력됩니다. 시각화는 `assets/visualizer.html`을 브라우저로 열어 확인하세요.
+
+### 4) 선택 기능 켜기
+
+아무것도 설정하지 않으면 규칙 기반 분석기로 실행되고 음성 Energy 측정은 꺼집니다. 백엔드 `.env`에 아래 값을 넣으면 켜집니다.
+
+| 기능 | 설정 | 준비 |
+|---|---|---|
+| 3축(격식·유머·호기심) 학습 모델 | `PALLY_AXIS_ANALYZER=researched` | 저장소 루트에서 `python scripts/fetch_fhc_encoder.py`로 MiniLM 인코더를 먼저 내려받기 (`data/models/minilm-base/`) |
+| 음성 Energy | `PALLY_VOICE_ENERGY_ENABLED=true` | `backend/requirements.txt`의 librosa 설치 |
+
+### 5) 테스트
+
+CI(`.github/workflows/ci.yml`)와 같은 검사를 로컬에서 돌릴 수 있습니다. 실행할 파일 목록은 `ci.yml`을 참고하세요.
+
+```bash
+# 백엔드 (저장소 루트에서)
+pip install -r backend/requirements.txt pytest
+PYTHONPATH=backend pytest -q backend/test_smoke.py tests/test_opener.py   # 예시. 전체 목록은 ci.yml
+
+# 프런트엔드 (frontend 폴더에서)
+npm run check:conversation-order   # 계약 검사 예시. 전체 목록은 ci.yml / package.json의 check:* 스크립트
+npx tsc --noEmit                   # 타입 검사
+npm run test:e2e                   # 공개 화면 E2E
+```
+
+### 회의록
+
+주간 회의록은 [`meeting-log.md`](meeting-log.md)에서 날짜순으로 볼 수 있습니다.
 
 ---
 
