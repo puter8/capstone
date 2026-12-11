@@ -27,6 +27,8 @@ async function main(): Promise<void> {
   };
   const nextReset = new Date(Date.now() + 60 * 60 * 1000).toISOString();
   const pastReset = new Date(Date.now() - 1_000).toISOString();
+  // Relative to now so the paid period never expires inside the fixture.
+  const futurePeriodEnd = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const quota: UsageQuota = { used_turns: 3, remaining_turns: 17, daily_limit: 20, exhausted: false, resets_at: nextReset };
   const freePlan: Subscription = {
     plan: "free", status: "none", entitled: false, product_id: null,
@@ -34,7 +36,7 @@ async function main(): Promise<void> {
   };
   const proPlan: Subscription = {
     ...freePlan, plan: "pro", status: "active", entitled: true, product_id: "pro_monthly",
-    current_period_end: "2026-12-01T00:00:00Z", will_renew: true, entitlements: ["pro"],
+    current_period_end: futurePeriodEnd, will_renew: true, entitlements: ["pro"],
   };
 
   equal(route.peekHomeSnapshot(), null, "no remembered user means no snapshot");
